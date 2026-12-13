@@ -301,7 +301,7 @@
       <div class="pasos">
         <div class="paso"><b>1</b><h3>Elige</h3><p>Escoge tu bolsa y el sabor, y agrégala a tu pedido.</p></div>
         <div class="paso"><b>2</b><h3>Envía</h3><p>Déjanos tu nombre, tu correo y si prefieres retiro o despacho.</p></div>
-        <div class="paso"><b>3</b><h3>Paga</h3><p>Paga con tarjeta o débito en Mercado Pago, de forma segura, o elige transferencia. Te avisamos cuando tu pedido esté listo.</p></div>
+        <div class="paso"><b>3</b><h3>Paga</h3><p>Paga con tarjeta de crédito o débito en Mercado Pago, de forma segura. Te avisamos cuando tu pedido esté listo.</p></div>
       </div>
     </div>
   </section>
@@ -348,12 +348,7 @@
             </div>
           </div>
           <p class="nota" id="notaEntrega"></p>
-          <div class="campo">Forma de pago
-            <div class="opciones">
-              <input type="radio" name="pago" id="p1" value="Tarjeta" checked><label for="p1">Tarjeta o débito</label>
-              <input type="radio" name="pago" id="p2" value="Transferencia"><label for="p2">Transferencia</label>
-            </div>
-          </div>
+          <input type="hidden" name="pago" value="Tarjeta">
           <label class="campo">Comentario (opcional)<textarea name="comentario" placeholder="Ej.: es para regalo, mensaje para la tarjeta…"></textarea></label>
           <div class="resumen">
             <div><span>Trufas</span><span id="rSub">$0</span></div>
@@ -362,13 +357,13 @@
           <div class="total"><span>Total</span><span id="total">$0</span></div>
           <p class="error oculto" id="error"></p>
           <button class="btn enviar" type="submit" id="enviar">Enviar pedido</button>
-          <p class="nota" id="notaPago">Todavía no pagas nada. Te llegará un correo con el detalle y los datos para transferir.</p>
+          <p class="nota" id="notaPago">Pagas con tarjeta de crédito o débito en Mercado Pago, de forma segura.</p>
         </form>
       </div>
 
       <div class="listo oculto" id="pasoListo">
         <p class="serif">Gracias</p>
-        <p>Recibimos tu pedido. Te enviamos un correo con el detalle y los datos para transferir (si no lo ves, revisa spam).</p>
+        <p>Recibimos tu pedido. Te escribiremos a tu correo con el detalle y el link de pago (si no lo ves, revisa spam).</p>
       </div>
     </div>
   </aside>
@@ -573,17 +568,15 @@ document.addEventListener("keydown", e => e.key === "Escape" && cerrar());
 document.querySelectorAll('input[name=entrega]').forEach(r => r.onchange = llenarLugares);
 
 // Forma de pago: con PLANILLA conectada, «Tarjeta» paga al tiro en Mercado Pago
-const pagaAhora = () => !!PLANILLA && $('input[name=pago]:checked').value === "Tarjeta";
+// (Solo se paga con tarjeta o débito: la transferencia se quitó el 2026-12-13)
+const pagaAhora = () => !!PLANILLA;
 const textoBoton = () => pagaAhora() ? "Ir a pagar" : "Enviar pedido";
 function pintarPago(){
   $("#enviar").textContent = textoBoton();
   $("#notaPago").textContent = pagaAhora()
     ? "Te llevamos a Mercado Pago para pagar con tarjeta de crédito o débito de forma segura. Después te avisamos cuando tu pedido esté listo."
-    : $('input[name=pago]:checked').value === "Transferencia"
-      ? "Todavía no pagas nada. Te llegará un correo con el detalle y los datos para transferir."
-      : "Todavía no pagas nada. Te escribimos para confirmar disponibilidad y entrega, junto con el link de pago.";
+    : "Todavía no pagas nada. Te escribimos para confirmar disponibilidad y entrega, junto con el link de pago.";
 }
-document.querySelectorAll('input[name=pago]').forEach(r => r.onchange = pintarPago);
 pintarPago();
 $("#lugar").onchange = llenarDias;
 
@@ -670,7 +663,7 @@ $("#form").onsubmit = async e => {
   } catch(ex) {
     const msg = String(ex && ex.message || "");
     err(msg === "pago"
-      ? `No pudimos abrir el pago con tarjeta. Inténtalo de nuevo, elige transferencia o escríbenos a ${CORREO}.`
+      ? `No pudimos abrir el pago con tarjeta. Inténtalo de nuevo en unos minutos o escríbenos a ${CORREO}.`
       : /activ/i.test(msg)
       ? `El formulario de pedidos aún no está activado. Mientras tanto, escríbenos a ${CORREO} y te ayudamos.`
       : `No se pudo enviar el pedido. Inténtalo de nuevo o escríbenos a ${CORREO}.`);
